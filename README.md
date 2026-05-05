@@ -37,10 +37,10 @@ This repo includes a deployment workflow at `.github/workflows/deploy.yml`.
 
 ### GitHub Secrets required
 
-- `DEPLOY_HOST` – Ubuntu VM IP or hostname
-- `DEPLOY_USER` – SSH username
-- `DEPLOY_KEY` – private key for SSH access
-- `DEPLOY_PATH` – target folder on the Ubuntu VM
+- `DEPLOY_HOST` – Ubuntu VM IP or hostname (e.g., `223.123.16.123`)
+- `DEPLOY_USER` – SSH username (e.g., `root`)
+- `DEPLOY_PASSWORD` – SSH password for the user
+- `DEPLOY_PATH` – target folder on the Ubuntu VM (e.g., `/root/app`)
 - `DEPLOY_PORT` – optional SSH port (default `22`)
 
 ### What the workflow does
