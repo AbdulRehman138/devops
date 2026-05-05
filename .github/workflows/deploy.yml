@@ -52,5 +52,20 @@ jobs:
             . .venv/bin/activate
             python -m pip install --upgrade pip
             pip install -r requirements.txt
-            pkill -f "uvicorn main:app" || true
-            nohup .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 > uvicorn.log 2>&1 &
+            sudo tee /etc/systemd/system/fastapi.service > /dev/null <<EOF
+            [Unit]
+            Description=FastAPI App
+            After=network.target
+
+            [Service]
+            User=root
+            WorkingDirectory=${{ secrets.DEPLOY_PATH }}
+            ExecStart=${{ secrets.DEPLOY_PATH }}/.venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
+            Restart=always
+
+            [Install]
+            WantedBy=multi-user.target
+            EOF
+            sudo systemctl daemon-reload
+            sudo systemctl enable fastapi
+            sudo systemctl restart fastapi

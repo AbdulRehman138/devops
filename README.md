@@ -47,10 +47,10 @@ This repo includes a deployment workflow at `.github/workflows/deploy.yml`.
 
 - checks out the repo
 - validates `requirements.txt`
-- packages the app
+- packages the app (excluding `.git`, `.github`, `.venv`, `deploy.tar.gz`)
 - copies it to the Ubuntu VM via SCP
 - installs dependencies on the VM
-- starts `uvicorn` in the background
+- creates and starts a systemd service for the FastAPI app (persistent across reboots)
 
 > Make sure the VM user has SSH access and permission to write to `DEPLOY_PATH`.
 
