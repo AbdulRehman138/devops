@@ -1,35 +1,28 @@
-# DevOps Quest FastAPI Website
+# DevOps Quest PHP Website
 
-A simple FastAPI website scaffold that runs on Ubuntu.
+A simple PHP website scaffold that runs on Ubuntu.
 
 ## Requirements
 
 - Ubuntu 22.04+ or similar
-- Python 3.11+
-- pip
+- PHP CLI
 
 ## Setup on Ubuntu
 
 ```bash
 sudo apt update
-sudo apt install -y python3 python3-venv python3-pip
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
+sudo apt install -y php-cli
 ```
 
 ## Run the website
 
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+php -S 0.0.0.0:8000 router.php
 ```
 
 Then open:
 
 - http://<vm-ip>:8000
-- http://<vm-ip>:8000/docs
-- http://<vm-ip>:8000/redoc
 
 ## GitHub Actions deployment
 
@@ -46,11 +39,10 @@ This repo includes a deployment workflow at `.github/workflows/deploy.yml`.
 ### What the workflow does
 
 - checks out the repo
-- validates `requirements.txt`
 - packages the app (excluding `.git`, `.github`, `.venv`, `deploy.tar.gz`)
 - copies it to the Ubuntu VM via SCP
-- installs dependencies on the VM
-- creates and starts a systemd service for the FastAPI app (persistent across reboots)
+- installs `php-cli` on the VM
+- creates and starts a systemd service for the PHP website (persistent across reboots)
 
 > Make sure the VM user has SSH access and permission to write to `DEPLOY_PATH`.
 
@@ -58,5 +50,3 @@ This repo includes a deployment workflow at `.github/workflows/deploy.yml`.
 
 - `/` - homepage HTML
 - `/api/status` - JSON status response
-- `/docs` - Swagger UI
-- `/redoc` - ReDoc UI

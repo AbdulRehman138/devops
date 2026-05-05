@@ -1,4 +1,4 @@
-name: Deploy FastAPI to Ubuntu VM
+name: Deploy PHP Website to Ubuntu VM
 
 on:
   push:
@@ -12,16 +12,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Validate requirements
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
 
       - name: Package app
         run: |
@@ -37,7 +27,7 @@ jobs:
           source: "deploy.tar.gz"
           target: ${{ secrets.DEPLOY_PATH }}
 
-      - name: Deploy and start FastAPI
+      - name: Deploy and start PHP website
         uses: appleboy/ssh-action@v0.1.8
         with:
           host: ${{ secrets.DEPLOY_HOST }}
@@ -48,24 +38,23 @@ jobs:
             set -e
             cd ${{ secrets.DEPLOY_PATH }}
             tar -xzf deploy.tar.gz -C .
-            python3 -m venv .venv || true
-            . .venv/bin/activate
-            python -m pip install --upgrade pip
-            pip install -r requirements.txt
-            sudo tee /etc/systemd/system/fastapi.service > /dev/null <<EOF
+            sudo apt-get update
+            sudo apt-get install -y php-cli
+            sudo tee /etc/systemd/system/php-website.service > /dev/null <<'EOF'
             [Unit]
-            Description=FastAPI App
+            Description=PHP Website
             After=network.target
 
             [Service]
             User=root
             WorkingDirectory=${{ secrets.DEPLOY_PATH }}
-            ExecStart=${{ secrets.DEPLOY_PATH }}/.venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
+            ExecStart=/usr/bin/php -S 0.0.0.0:8000 router.php
             Restart=always
+            RestartSec=5
 
             [Install]
             WantedBy=multi-user.target
             EOF
             sudo systemctl daemon-reload
-            sudo systemctl enable fastapi
-            sudo systemctl restart fastapi
+            sudo systemctl enable php-website
+            sudo systemctl restart php-website
