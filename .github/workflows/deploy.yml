@@ -25,7 +25,7 @@ jobs:
 
       - name: Package app
         run: |
-          tar --exclude='.git' --exclude='.github' --exclude='.venv' --exclude='deploy.tar.gz' -czf deploy.tar.gz .
+          git archive --format=tar HEAD | tar --exclude='.github' -czf deploy.tar.gz
 
       - name: Copy app to Ubuntu VM
         uses: appleboy/scp-action@v0.1.4
